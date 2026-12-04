@@ -48,9 +48,10 @@
   let myName = ls.get('name') || '';
   const names = {};
 
+  let namePromise = null;
   function askName() {
     if (myName) return Promise.resolve(myName);
-    return new Promise(res => {
+    return namePromise || (namePromise = new Promise(res => {
       const ov = document.createElement('div');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#07061099';
       ov.innerHTML = '<form style="background:#1a1530;border:1px solid #8fd4ff66;border-radius:16px;padding:20px;width:min(380px,calc(100% - 32px));color:#eef;font-family:Georgia,serif">' +
@@ -68,7 +69,7 @@
         if (!v) return;
         myName = v; ls.set('name', v); ov.remove(); res(v);
       };
-    });
+    }));
   }
 
   // ---------- user
@@ -106,6 +107,7 @@
   async function makeRoom(roomId) {
     const T = await loadTrystero();
     const id = await identity();
+    await askName(); // erst mit Namen beitreten, sonst sehen andere nur „Spieler“
     const r = T.joinRoom({ appId: APP_ID }, roomId);
     const act = r.makeAction('pres');
     // Trystero 0.25: Aktion ist ein Objekt mit send() und onMessage
