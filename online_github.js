@@ -17,7 +17,8 @@
   const CATS = ['ALL', 'D1', 'D2', 'D3', 'D4', 'D5'];
 
   // Testhilfe: ?spieler=2 nutzt eine zweite Identität im selben Browser
-  const slot = (new URLSearchParams(location.search).get('spieler') || '').replace(/[^a-z0-9]/gi, '').slice(0, 8);
+  let slot = (new URLSearchParams(location.search).get('spieler') || '').replace(/[^a-z0-9]/gi, '').slice(0, 8);
+  try { if (slot) sessionStorage.setItem('ss_gh_slot', slot); else slot = sessionStorage.getItem('ss_gh_slot') || ''; } catch (e) { }
   const K = k => 'ss_gh_' + (slot ? slot + '_' : '') + k;
   const ls = {
     get(k) { try { return localStorage.getItem(K(k)); } catch (e) { return null; } },
@@ -106,7 +107,10 @@
     const T = await loadTrystero();
     const id = await identity();
     const r = T.joinRoom({ appId: APP_ID }, roomId);
-    const [sendP, getP] = r.makeAction('pres');
+    const act = r.makeAction('pres');
+    // Trystero 0.25: Aktion ist ein Objekt mit send() und onMessage
+    const sendP = (d, pid) => act.send(d, pid ? { target: pid } : undefined);
+    const getP = cb => { act.onMessage = (d, meta) => cb(d, meta && meta.peerId); };
     const others = new Map();
     const listeners = new Set();
     let my = {};
@@ -119,8 +123,9 @@
       if (p.uid && p._n) names[p.uid] = p._n;
       others.set(pid, Object.assign(others.get(pid) || {}, p)); fire();
     });
-    r.onPeerJoin(pid => { try { sendP(wire(), pid); } catch (e) { } });
-    r.onPeerLeave(pid => { others.delete(pid); fire(); });
+    const onJoin = pid => { try { sendP(wire(), pid); } catch (e) { } };
+    const onLeave = pid => { others.delete(pid); fire(); };
+    r.onPeerJoin = onJoin; r.onPeerLeave = onLeave; // Trystero 0.25: Handler als Eigenschaft zuweisen
     return {
       presence(patch) {
         my = Object.assign({}, my, patch || {});
