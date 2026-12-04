@@ -12,7 +12,6 @@
   const TRYSTERO = 'https://cdn.jsdelivr.net/npm/trystero@0.25.4/+esm';
   const NOSTR = 'https://cdn.jsdelivr.net/npm/nostr-tools@2.26.0/+esm';
   const APP_ID = 'sonnenscherben-mariotiktoktv-v1';
-  const TAG = 'sonnenscherben-speedrun-v1';
   const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://offchain.pub'];
   const CATS = ['ALL', 'D1', 'D2', 'D3', 'D4', 'D5'];
 
@@ -20,6 +19,8 @@
   let slot = (new URLSearchParams(location.search).get('spieler') || '').replace(/[^a-z0-9]/gi, '').slice(0, 8);
   try { if (slot) sessionStorage.setItem('ss_gh_slot', slot); else slot = sessionStorage.getItem('ss_gh_slot') || ''; } catch (e) { }
   const K = k => 'ss_gh_' + (slot ? slot + '_' : '') + k;
+  // Testidentitäten (?spieler=…) schreiben in eine getrennte Testliste, nie in die echte Bestenliste
+  const TAG = slot ? 'sonnenscherben-speedrun-test' : 'sonnenscherben-speedrun-v1';
   const ls = {
     get(k) { try { return localStorage.getItem(K(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(K(k), v); } catch (e) { } },
