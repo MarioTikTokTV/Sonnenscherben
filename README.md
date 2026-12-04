@@ -10,4 +10,4 @@ WASD laufen · Maus Kamera · Leertaste springen · J/Linksklick Schwert · E sp
 ## Hinweise
 - Läuft direkt im Browser (three.js), am besten in Chrome oder Edge mit Grafikbeschleunigung.
 - Die Welten (`welt_D1.txt` … `welt_D5.txt`) werden beim Start geladen – der erste Start kann einen Moment dauern.
-- Speedrun-Lobby (1v1) und Online-Bestenliste gibt es nur in der claude.ai-Version.
+- Speedrun: Solo, 1v1-Lobby (direkte Verbindung zwischen den Spielern) und öffentliche Bestenliste funktionieren auch hier – ohne Konto. Beim ersten Öffnen wählst du einen Spielernamen.
